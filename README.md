@@ -217,20 +217,5 @@ comments on) an issue rather than only reddening a tab. Run it by hand:
 The code is MIT. The knowledge base it answers from is not in this repository and
 is not covered by that license.
 
-The page calls the live advisor at
-`https://jetson.tail155e26.ts.net/parent/public/chat`, the token-free browser
-route on the advisor service itself (published through a Tailscale Funnel). It
-used to go through `https://learnwithclay.ai/api/parent/chat`, a Vercel function
-on the same account that serves this page; when that account paused on
-2026-11-23 every request answered `402 DEPLOYMENT_DISABLED` and the advisor went
-down with it. The funnel removes that shared failure: nothing between this page
-and the server can be suspended independently of it.
 
-That route has no bearer token, because a browser cannot hold one. It is guarded
-instead by an Origin allowlist (`https://claytonvlawson.github.io`, the
-learnwithclay.ai hosts and the old Netlify preview) plus a per-visitor limit:
-8 questions a minute and 40 a day, both keyed on the visitor's address. Over the
-burst limit the page shows "That is a lot of questions"; over the daily limit it
-shows the Calendly line. Both limits live in `parent_advisor_server.py` on the
-advisor host, not in this repository.
 
