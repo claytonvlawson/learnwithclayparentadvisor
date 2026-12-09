@@ -147,6 +147,142 @@
       <span class="num">4</span><span><span class="name">Answer</span><span class="sum">Cited and Verified Response</span></span>
     </button>
   </div>
+  <!-- The simulation: a fixed-size Win95 applet canvas, 366px wide, so the
+       1px strokes stay 1px. It restates the four steps as a machine: a
+       question leaves the chat window, opens the vault, pulls one grounded
+       passage out, and lands as a cited answer. Decorative for assistive tech
+       (the steps list and the detail pane already carry the meaning), and
+       .pa-noi18n so the i18n walker leaves the labels alone. -->
+  <div class="hw-art inset pa-noi18n" id="hwArt" data-stage="0" aria-hidden="true">
+    <svg class="hw-svg" viewBox="0 0 366 106" width="366" height="106" focusable="false">
+      <defs>
+        <pattern id="hwGrid" width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="0.5" fill="#e2e2e2"/>
+        </pattern>
+      </defs>
+      <rect class="canvas" width="366" height="106"/>
+      <!-- wires: 78-100, 172-194, 266-288 at y=56 -->
+      <g class="wires">
+        <path class="wire" d="M79 56H96"/>
+        <path class="wire" d="M173 56H190"/>
+        <path class="wire" d="M267 56H284"/>
+        <path class="arrow" d="M99 56l-5-3.5v7z"/>
+        <path class="arrow" d="M193 56l-5-3.5v7z"/>
+        <path class="arrow" d="M287 56l-5-3.5v7z"/>
+      </g>
+      <g class="pkts">
+        <rect class="pkt pkt-1" x="80" y="54" width="4" height="4"/>
+        <rect class="pkt pkt-2" x="174" y="54" width="4" height="4"/>
+        <rect class="pkt pkt-3" x="268" y="54" width="4" height="4"/>
+      </g>
+
+      <!-- 1 PROMPT -->
+      <g class="st" data-st="0">
+        <rect class="tagbg" x="8" y="2" width="68" height="11"/>
+        <text class="tag" x="42" y="11" text-anchor="middle">1 PROMPT</text>
+        <rect class="pnl" x="6" y="14" width="72" height="84"/>
+        <path class="pnl-hi" d="M7 15h70M7 15v82"/>
+        <path class="pnl-lo" d="M7 97h70M77 15v82"/>
+        <g class="ic-ask">
+          <rect class="win" x="19" y="36" width="46" height="40"/>
+          <path class="win-hi" d="M20 37h44M20 37v38"/>
+          <path class="win-lo" d="M20 75h44M63 37v38"/>
+          <rect class="tbar" x="20" y="37" width="44" height="7"/>
+          <rect class="tbtn" x="57" y="39" width="2" height="3"/>
+          <rect class="tbtn" x="60" y="39" width="2" height="3"/>
+          <rect class="scr" x="22" y="46" width="40" height="26"/>
+          <rect class="line-you" x="25" y="50" width="26" height="3"/>
+          <rect class="line-dim" x="25" y="56" width="17" height="2"/>
+          <rect class="line-dim" x="25" y="61" width="26" height="2"/>
+          <rect class="caret" x="52" y="49" width="1" height="5"/>
+        </g>
+      </g>
+
+      <!-- 2 VAULT -->
+      <g class="st" data-st="1">
+        <rect class="tagbg" x="102" y="2" width="68" height="11"/>
+        <text class="tag" x="136" y="11" text-anchor="middle">2 VAULT</text>
+        <rect class="pnl" x="100" y="14" width="72" height="84"/>
+        <path class="pnl-hi" d="M101 15h70M101 15v82"/>
+        <path class="pnl-lo" d="M101 97h70M171 15v82"/>
+        <g class="ic-vault">
+          <rect class="cab" x="118" y="36" width="36" height="44"/>
+          <path class="cab-hi" d="M119 37h34M119 37v42"/>
+          <path class="cab-lo" d="M119 79h34M153 37v42"/>
+          <g class="drw">
+            <rect class="drawer" x="122" y="40" width="28" height="12"/>
+            <rect class="slot" x="124" y="42" width="11" height="3"/>
+            <rect class="handle" x="133" y="47" width="6" height="2"/>
+            <rect class="drawer" x="122" y="53" width="28" height="12"/>
+            <rect class="slot" x="124" y="55" width="11" height="3"/>
+            <rect class="handle" x="133" y="60" width="6" height="2"/>
+            <rect class="drawer" x="122" y="66" width="28" height="12"/>
+            <rect class="slot" x="124" y="68" width="11" height="3"/>
+            <rect class="handle" x="133" y="73" width="6" height="2"/>
+          </g>
+          <g class="vcard">
+            <rect class="vcard-b" x="123" y="20" width="26" height="16"/>
+            <rect class="vcard-hd" x="123" y="20" width="26" height="4"/>
+            <path class="vcard-r" d="M126 28h20M126 32h14"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- 3 SOURCE -->
+      <g class="st" data-st="2">
+        <rect class="tagbg" x="196" y="2" width="68" height="11"/>
+        <text class="tag" x="230" y="11" text-anchor="middle">3 SOURCE</text>
+        <rect class="pnl" x="194" y="14" width="72" height="84"/>
+        <path class="pnl-hi" d="M195 15h70M195 15v82"/>
+        <path class="pnl-lo" d="M195 97h70M265 15v82"/>
+        <g class="ic-src">
+          <rect class="note" x="213" y="34" width="34" height="44"/>
+          <rect class="note-hd" x="213" y="34" width="34" height="7"/>
+          <rect class="note-t" x="216" y="36" width="16" height="3"/>
+          <path class="note-r" d="M216 47h28M216 52h20M216 65h26M216 70h16"/>
+          <rect class="hit" x="214" y="56" width="32" height="6"/>
+          <g class="lens">
+            <circle class="lens-c" cx="231" cy="59" r="9"/>
+            <path class="lens-h" d="M237.5 65.5l5.5 5.5"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- 4 ANSWER -->
+      <g class="st" data-st="3">
+        <rect class="tagbg" x="290" y="2" width="68" height="11"/>
+        <text class="tag" x="324" y="11" text-anchor="middle">4 ANSWER</text>
+        <rect class="pnl" x="288" y="14" width="72" height="84"/>
+        <path class="pnl-hi" d="M289 15h70M289 15v82"/>
+        <path class="pnl-lo" d="M289 97h70M359 15v82"/>
+        <g class="ic-ans">
+          <rect class="win" x="298" y="36" width="52" height="40"/>
+          <path class="win-hi" d="M299 37h50M299 37v38"/>
+          <path class="win-lo" d="M299 75h50M349 37v38"/>
+          <rect class="tbar" x="299" y="37" width="50" height="7"/>
+          <rect class="tbtn" x="341" y="39" width="2" height="3"/>
+          <rect class="tbtn" x="344" y="39" width="2" height="3"/>
+          <rect class="scr" x="301" y="46" width="46" height="27"/>
+          <rect class="a-line" x="304" y="50" width="30" height="2"/>
+          <rect class="a-line" x="304" y="55" width="38" height="2"/>
+          <rect class="a-line" x="304" y="60" width="24" height="2"/>
+          <g class="cite">
+            <rect class="cite-b" x="304" y="64" width="16" height="7"/>
+            <text class="cite-t" x="306" y="70">[1]</text>
+          </g>
+          <g class="chk">
+            <circle class="chk-c" cx="344" cy="72" r="7"/>
+            <path class="chk-t" d="M340.5 72l2.5 2.5 5-5.5"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="hw-status pa-noi18n">
+    <span class="hw-dot" aria-hidden="true"></span>
+    <span class="hw-note"><b id="hwArtStep">Curate</b> &mdash; <span id="hwArtNote">experts write the notes. Nothing goes in unread.</span></span>
+    <button class="hw-play btn3d" id="hwPlay" type="button" aria-pressed="false" title="Run the four steps in order">&#9654; Play</button>
+  </div>
   <div id="hwDetail" class="inset" aria-live="polite"></div>
   <span class="rz rz-e" data-dir="e" aria-hidden="true"></span>
   <span class="rz rz-s" data-dir="s" aria-hidden="true"></span>

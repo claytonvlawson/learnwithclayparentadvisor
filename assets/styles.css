@@ -227,6 +227,149 @@
   #howtowin .foot-btns { display: flex; gap: 3px; padding: 0 4px 5px; }
   #howtowin .foot-btns .btn3d { flex: 1; padding: 2px 0; }
 
+  /* ---------- How It Works: the simulation diagram ----------
+     A 366px fixed canvas (1px strokes stay 1px) drawing the same four steps as
+     a machine. Everything is gated on [data-stage] so the art, the highlighted
+     step and the detail text can never disagree. */
+  #howtowin .hw-art {
+    margin: 0 4px 4px;
+    display: flex; justify-content: center;
+    overflow: hidden; line-height: 0;
+    background: #fff;
+  }
+  .hw-svg { display: block; flex: none; max-width: 100%; height: auto; }
+  .hw-svg text { font-family: Tahoma, 'MS Sans Serif', Geneva, Verdana, sans-serif; }
+  .hw-svg .canvas { fill: url(#hwGrid); }
+  .hw-svg .st { transition: opacity .25s; }
+  .hw-svg .st:not(.is-on):not(.is-done) { opacity: .4; }
+  .hw-svg .tagbg { fill: none; }
+  .hw-svg .tag {
+    font-size: 7px; font-weight: bold; letter-spacing: .6px; fill: #808080;
+  }
+  .hw-svg .st.is-done .tag { fill: #000; }
+  .hw-svg .st.is-on .tagbg { fill: var(--title-a); }
+  .hw-svg .st.is-on .tag { fill: #fff; }
+  /* chrome */
+  .hw-svg .pnl { fill: var(--chrome); stroke: #000; }
+  .hw-svg .pnl-hi { fill: none; stroke: #fff; }
+  .hw-svg .pnl-lo { fill: none; stroke: #808080; }
+  .hw-svg .st.is-on .pnl { fill: #d8d8d8; }
+  .hw-svg .win { fill: var(--chrome); stroke: #000; }
+  .hw-svg .win-hi { fill: none; stroke: #fff; }
+  .hw-svg .win-lo { fill: none; stroke: #808080; }
+  .hw-svg .tbar { fill: var(--title-a); }
+  .hw-svg .tbtn { fill: var(--chrome); }
+  .hw-svg .scr { fill: #fff; stroke: #808080; }
+  /* station 1: the question */
+  .hw-svg .line-you { fill: var(--aim-blue); }
+  .hw-svg .line-dim { fill: #b8b8b8; }
+  .hw-svg .caret { fill: #000; animation: hw-blink 1.05s steps(1) infinite; }
+  /* station 2: the vault */
+  .hw-svg .cab { fill: var(--chrome); stroke: #000; }
+  .hw-svg .cab-hi { fill: none; stroke: #fff; }
+  .hw-svg .cab-lo { fill: none; stroke: #808080; }
+  .hw-svg .drawer { fill: var(--chrome); stroke: #808080; }
+  .hw-svg .slot { fill: #fff; stroke: #808080; }
+  .hw-svg .handle { fill: #404040; }
+  .hw-svg .vcard { transform: translateY(15px); opacity: 0;
+    transition: transform .4s cubic-bezier(.2,.9,.3,1), opacity .3s; }
+  .hw-svg .vcard-b { fill: #fff; stroke: #000; }
+  .hw-svg .vcard-hd { fill: var(--title-a); }
+  .hw-svg .vcard-r { fill: none; stroke: #b8b8b8; }
+  /* station 3: the retrieved passage */
+  .hw-svg .note { fill: #fff; stroke: #000; }
+  .hw-svg .note-hd { fill: var(--title-a); }
+  .hw-svg .note-t { fill: #fff; }
+  .hw-svg .note-r { fill: none; stroke: #bcbcbc; }
+  .hw-svg .hit { fill: #ffe000; opacity: 0; transition: opacity .3s; }
+  .hw-svg .lens { transform: translate(-14px, -11px); opacity: 0;
+    transition: transform .35s ease-out, opacity .3s; }
+  .hw-svg .lens-c { fill: rgba(255,255,255,.18); stroke: #000; stroke-width: 2; }
+  .hw-svg .lens-h { fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; }
+  /* station 4: the cited answer */
+  .hw-svg .a-line { fill: #333; }
+  .hw-svg .cite-b { fill: #fff; stroke: #000; }
+  .hw-svg .cite-t { font-size: 6px; fill: #000; }
+  .hw-svg .chk { transform: scale(.3); transform-box: fill-box; transform-origin: center;
+    opacity: 0; transition: transform .3s cubic-bezier(.2,1.5,.5,1), opacity .2s; }
+  .hw-svg .chk-c { fill: #008000; stroke: #000; }
+  .hw-svg .chk-t { fill: none; stroke: #fff; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+  /* wires and the packet on them */
+  .hw-svg .wire { fill: none; stroke: #000; stroke-dasharray: 2 2;
+    animation: hw-flow .9s linear infinite; }
+  .hw-svg .arrow { fill: #000; }
+  .hw-svg .pkt { fill: var(--title-a); opacity: .22; }
+  .hw-art[data-stage="1"] .pkt-1,
+  .hw-art[data-stage="2"] .pkt-2,
+  .hw-art[data-stage="3"] .pkt-3 {
+    opacity: 1; animation: hw-run 1.15s linear infinite;
+  }
+  /* stage actions */
+  .hw-art[data-stage="1"] .line-you {
+    transform-box: fill-box; transform-origin: left center;
+    animation: hw-type 2.2s steps(8, end) infinite;
+  }
+  /* Curate: the note is out on the desk, being read. Connect onwards: it is
+     filed, so the card settles and the drawers stay shut. */
+  .hw-art[data-stage="0"] .vcard {
+    transform: translateY(0); opacity: 1;
+    animation: hw-bob 2.8s ease-in-out infinite;
+  }
+  .hw-art[data-stage="1"] .vcard,
+  .hw-art[data-stage="2"] .vcard,
+  .hw-art[data-stage="3"] .vcard { transform: translateY(0); opacity: 1; }
+  .hw-art[data-stage="2"] .lens,
+  .hw-art[data-stage="3"] .lens { transform: translate(0, 0); opacity: 1; }
+  .hw-art[data-stage="2"] .hit,
+  .hw-art[data-stage="3"] .hit { opacity: 1; }
+  .hw-art[data-stage="3"] .chk { transform: scale(1); opacity: 1; }
+  .hw-art[data-stage="3"] .cite-b { animation: hw-cite 1.6s steps(1) infinite; }
+  /* the status strip under the canvas */
+  #howtowin .hw-status {
+    display: flex; align-items: center; gap: 4px;
+    margin: 0 4px 4px; padding: 1px 3px;
+    font-size: 9px; line-height: 13px;
+    border: 1px solid; border-color: #808080 #fff #fff #808080;
+  }
+  #howtowin .hw-status .hw-dot {
+    flex: none; width: 6px; height: 6px;
+    background: #008000; border: 1px solid #004000;
+    animation: hw-pulse 1.6s ease-in-out infinite;
+  }
+  #howtowin .hw-note {
+    flex: 1 1 auto; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #howtowin .hw-note b { color: var(--title-a); }
+  #howtowin .hw-play {
+    flex: none; padding: 0 4px; font-size: 9px; line-height: 13px;
+    border-width: 1px;
+  }
+  #howtowin .hw-play[aria-pressed="true"] { border-color: #808080 #fff #fff #808080; }
+
+  @keyframes hw-blink { 50% { opacity: 0; } }
+  @keyframes hw-flow { to { stroke-dashoffset: -8; } }
+  @keyframes hw-run {
+    from { transform: translateX(0); }
+    to { transform: translateX(12px); }
+  }
+  @keyframes hw-type {
+    from { transform: scaleX(0); }
+    55%, to { transform: scaleX(1); }
+  }
+  @keyframes hw-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes hw-pulse { 50% { background: #00c000; } }
+  @keyframes hw-cite { 0%, 100% { fill: #ffffcc; } 50% { fill: #ffd700; } }
+
+  /* The diagram is decoration: with motion off it still reads, because the
+     stage classes do the work and only the loops stop. */
+  @media (prefers-reduced-motion: reduce) {
+    .hw-svg *, .hw-svg *::before, .hw-svg *::after,
+    #howtowin .hw-dot { animation: none !important; transition: none !important; }
+    .hw-svg .vcard, .hw-svg .lens, .hw-svg .chk { transition: none !important; }
+  }
+
   /* ---------- IM window ---------- */
   #imwin { left: 278px; top: 48px; width: 560px; }
   #imwin .transcript {

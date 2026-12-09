@@ -528,6 +528,7 @@
       el.classList.remove('is-max', 'is-blur', 'is-sized');
       el.style.left = ''; el.style.top = ''; el.style.width = ''; el.style.height = '';
       winState[id] = 'closed';
+      if (id === 'howtowin') stopPlay();
       updateTaskbar();
       return;
     }
@@ -535,6 +536,7 @@
     if (state === 'min') {
       el.classList.add('is-hidden');
       winState[id] = 'min';
+      if (id === 'howtowin') stopPlay();
       updateTaskbar();
       return;
     }
@@ -922,6 +924,34 @@
   var hwDetail = $('#hwDetail');
   var currentStep = 0;
 
+  /* The diagram in the window restates the four steps as a machine. Which
+     stations are lit, and which are already behind us, is a table rather than
+     arithmetic, because stage 1 is the only one where two stations act at once
+     and stage 0 lights the vault alone (the notes exist before the question). */
+  var ART_ON = [[1], [0, 1], [1, 2], [2, 3]];
+  var ART_DONE = [[], [], [0], [0, 1]];
+  var ART_NOTE = [
+    'experts write the notes. Nothing goes in unread.',
+    'one question reaches the whole vault.',
+    'the matching passage comes back. Nothing else does.',
+    'every claim cites a note. A person stays the expert.'
+  ];
+  var hwArt = $('#hwArt');
+  var hwArtNote = $('#hwArtNote');
+  var hwArtStep = $('#hwArtStep');
+
+  function paintArt(idx) {
+    if (!hwArt) return;
+    hwArt.setAttribute('data-stage', idx);
+    var on = ART_ON[idx] || [], done = ART_DONE[idx] || [];
+    $$('#hwArt .st').forEach(function (g, i) {
+      g.classList.toggle('is-on', on.indexOf(i) >= 0);
+      g.classList.toggle('is-done', done.indexOf(i) >= 0);
+    });
+    if (hwArtStep) hwArtStep.textContent = STEPS[idx].name;
+    if (hwArtNote) hwArtNote.textContent = ART_NOTE[idx];
+  }
+
   function selectStep(i, focusRow) {
     var idx = Math.max(0, Math.min(STEPS.length - 1, i));
     currentStep = idx;
@@ -932,14 +962,44 @@
     var s = STEPS[idx];
     hwDetail.innerHTML = '<div class="bi-head">STEP ' + (idx + 1) + ': ' + s.name + '</div>' + s.body;
     i18n.apply(hwDetail);
+    paintArt(idx);
     if (focusRow) {
       var row = $('.hw-step[data-step="' + idx + '"]');
       if (row) row.focus();
     }
   }
 
+  /* Play: a self-running tour of the four steps, off by default. While it runs
+     the detail pane stops announcing, or a screen reader hears the whole
+     panel re-read every two seconds. */
+  var playBtn = $('#hwPlay');
+  var playTimer = null;
+
+  function setPlaying(on) {
+    if (!playBtn) return;
+    playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    playBtn.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Play';
+    hwDetail.setAttribute('aria-live', on ? 'off' : 'polite');
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    if (on) {
+      playTimer = setInterval(function () {
+        selectStep((currentStep + 1) % STEPS.length, false);
+      }, 2400);
+    }
+  }
+
+  function stopPlay() { if (playTimer) setPlaying(false); }
+
+  if (playBtn) {
+    playBtn.addEventListener('click', function () {
+      setPlaying(playBtn.getAttribute('aria-pressed') !== 'true');
+      blip();
+    });
+  }
+
   $$('.hw-step').forEach(function (b) {
     b.addEventListener('click', function () {
+      stopPlay();
       selectStep(parseInt(b.getAttribute('data-step'), 10), false);
       blip();
     });
