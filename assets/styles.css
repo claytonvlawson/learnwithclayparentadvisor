@@ -262,11 +262,11 @@
   .hw-svg .tbar { fill: var(--title-a); }
   .hw-svg .tbtn { fill: var(--chrome); }
   .hw-svg .scr { fill: #fff; stroke: #808080; }
-  /* station 1: the question */
+  /* station 2: the question */
   .hw-svg .line-you { fill: var(--aim-blue); }
   .hw-svg .line-dim { fill: #b8b8b8; }
   .hw-svg .caret { fill: #000; animation: hw-blink 1.05s steps(1) infinite; }
-  /* station 2: the vault */
+  /* station 1: the vault */
   .hw-svg .cab { fill: var(--chrome); stroke: #000; }
   .hw-svg .cab-hi { fill: none; stroke: #fff; }
   .hw-svg .cab-lo { fill: none; stroke: #808080; }

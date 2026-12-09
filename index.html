@@ -148,11 +148,11 @@
     </button>
   </div>
   <!-- The simulation: a fixed-size Win95 applet canvas, 366px wide, so the
-       1px strokes stay 1px. It restates the four steps as a machine: a
-       question leaves the chat window, opens the vault, pulls one grounded
-       passage out, and lands as a cited answer. Decorative for assistive tech
-       (the steps list and the detail pane already carry the meaning), and
-       .pa-noi18n so the i18n walker leaves the labels alone. -->
+       1px strokes stay 1px. It restates the four steps as a machine: the
+       vault is opened first, a question is asked into it, one grounded
+       passage comes back out, and it lands as a cited answer. Decorative for
+       assistive tech (the steps list and the detail pane already carry the
+       meaning), and .pa-noi18n so the i18n walker leaves the labels alone. -->
   <div class="hw-art inset pa-noi18n" id="hwArt" data-stage="0" aria-hidden="true">
     <svg class="hw-svg" viewBox="0 0 366 106" width="366" height="106" focusable="false">
       <defs>
@@ -176,32 +176,11 @@
         <rect class="pkt pkt-3" x="268" y="54" width="4" height="4"/>
       </g>
 
-      <!-- 1 PROMPT -->
-      <g class="st" data-st="0">
-        <rect class="tagbg" x="8" y="2" width="68" height="11"/>
-        <text class="tag" x="42" y="11" text-anchor="middle">1 QUESTION</text>
-        <rect class="pnl" x="6" y="14" width="72" height="84"/>
-        <path class="pnl-hi" d="M7 15h70M7 15v82"/>
-        <path class="pnl-lo" d="M7 97h70M77 15v82"/>
-        <g class="ic-ask">
-          <rect class="win" x="19" y="36" width="46" height="40"/>
-          <path class="win-hi" d="M20 37h44M20 37v38"/>
-          <path class="win-lo" d="M20 75h44M63 37v38"/>
-          <rect class="tbar" x="20" y="37" width="44" height="7"/>
-          <rect class="tbtn" x="57" y="39" width="2" height="3"/>
-          <rect class="tbtn" x="60" y="39" width="2" height="3"/>
-          <rect class="scr" x="22" y="46" width="40" height="26"/>
-          <rect class="line-you" x="25" y="50" width="26" height="3"/>
-          <rect class="line-dim" x="25" y="56" width="17" height="2"/>
-          <rect class="line-dim" x="25" y="61" width="26" height="2"/>
-          <rect class="caret" x="52" y="49" width="1" height="5"/>
-        </g>
-      </g>
-
-      <!-- 2 VAULT -->
-      <g class="st" data-st="1">
+      <!-- 1 VAULT: the notes exist before the question does, so the vault
+           opens first and the question is asked into it. -->
+      <g class="st" data-st="0" transform="translate(-94 0)">
         <rect class="tagbg" x="102" y="2" width="68" height="11"/>
-        <text class="tag" x="136" y="11" text-anchor="middle">2 VAULT</text>
+        <text class="tag" x="136" y="11" text-anchor="middle">1 VAULT</text>
         <rect class="pnl" x="100" y="14" width="72" height="84"/>
         <path class="pnl-hi" d="M101 15h70M101 15v82"/>
         <path class="pnl-lo" d="M101 97h70M171 15v82"/>
@@ -225,6 +204,28 @@
             <rect class="vcard-hd" x="123" y="20" width="26" height="4"/>
             <path class="vcard-r" d="M126 28h20M126 32h14"/>
           </g>
+        </g>
+      </g>
+
+      <!-- 2 QUESTION -->
+      <g class="st" data-st="1" transform="translate(94 0)">
+        <rect class="tagbg" x="8" y="2" width="68" height="11"/>
+        <text class="tag" x="42" y="11" text-anchor="middle">2 QUESTION</text>
+        <rect class="pnl" x="6" y="14" width="72" height="84"/>
+        <path class="pnl-hi" d="M7 15h70M7 15v82"/>
+        <path class="pnl-lo" d="M7 97h70M77 15v82"/>
+        <g class="ic-ask">
+          <rect class="win" x="19" y="36" width="46" height="40"/>
+          <path class="win-hi" d="M20 37h44M20 37v38"/>
+          <path class="win-lo" d="M20 75h44M63 37v38"/>
+          <rect class="tbar" x="20" y="37" width="44" height="7"/>
+          <rect class="tbtn" x="57" y="39" width="2" height="3"/>
+          <rect class="tbtn" x="60" y="39" width="2" height="3"/>
+          <rect class="scr" x="22" y="46" width="40" height="26"/>
+          <rect class="line-you" x="25" y="50" width="26" height="3"/>
+          <rect class="line-dim" x="25" y="56" width="17" height="2"/>
+          <rect class="line-dim" x="25" y="61" width="26" height="2"/>
+          <rect class="caret" x="52" y="49" width="1" height="5"/>
         </g>
       </g>
 

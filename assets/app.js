@@ -928,7 +928,7 @@
      stations are lit, and which are already behind us, is a table rather than
      arithmetic, because stage 1 is the only one where two stations act at once
      and stage 0 lights the vault alone (the notes exist before the question). */
-  var ART_ON = [[1], [0, 1], [1, 2], [2, 3]];
+  var ART_ON = [[0], [0, 1], [1, 2], [2, 3]];
   var ART_DONE = [[], [], [0], [0, 1]];
   var ART_NOTE = [
     'written by hand. Read before it goes in.',
