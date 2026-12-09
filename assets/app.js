@@ -140,6 +140,7 @@
       i18n.apply(document.body);
       paintBuddyAsk();
       paintGreeting(false);
+      paintSpeakers();
       paintSound();
       tickClock(); // the AM/PM words and the weekday follow the language
       if (announce) toast(i18n.tpl('languageChanged', { name: m.native }));
@@ -1443,21 +1444,36 @@
     }
     return escapeHtml(i18n.t('Ask me anything about raising a Deaf or hard of hearing child. I answer from the vault, and I cite where answers come from.'));
   }
+  /* The transcript is skipped by the walker (answers arrive already in the
+     chosen language), so the speaker's own name has to be repainted by hand
+     when the language changes, or old bubbles keep the English buddy name. */
+  function paintSpeakers() {
+    $$('#chatTranscript .who').forEach(function (el) {
+      var ts = el.getAttribute('data-ts');
+      if (!ts) return;
+      var name = el.classList.contains('who-adv') ? i18n.t('VaultAdvisor') : mySN();
+      var want = name + ' (' + fmtStamp(ts) + '):';
+      if (el.textContent !== want) el.textContent = want;
+    });
+  }
+
   function paintGreeting(add) {
     var lines = $$('#chatTranscript [data-greeting]');
     if (!add && !lines.length) return;
     if (lines.length) {
       lines.forEach(function (line) {
         var which = line.getAttribute('data-greeting');
-        var ts = line.getAttribute('data-ts') || timeStamp();
-        line.innerHTML = '<span class="who who-adv">VaultAdvisor ' + escapeHtml(ts) + ':</span> ' + greetingBody(which);
+        var ts = line.getAttribute('data-ts') || rawStamp();
+        line.innerHTML = '<span class="who who-adv" data-ts="' + escapeHtml(ts) + '">' +
+          escapeHtml(i18n.t('VaultAdvisor')) + ' (' + escapeHtml(fmtStamp(ts)) + '):</span> ' +
+          greetingBody(which);
       });
       return;
     }
     ['ask', 'crisis'].forEach(function (which) {
       var line = addMessage(greetingBody(which), 'advisor');
       line.setAttribute('data-greeting', which);
-      line.setAttribute('data-ts', timeStamp());
+      line.setAttribute('data-ts', rawStamp());
     });
   }
 
@@ -1609,11 +1625,31 @@
     return '<span data-canned="' + k + '">' + i18n.canned(k) + '</span>';
   }
 
-  function timeStamp() {
+  /* Message timestamps are stored raw ("16:45:12") and formatted for the
+     current language when they are drawn, so a switch mid-conversation rewrites
+     the AM/PM words in the lines already on screen instead of freezing them in
+     the language they were sent in. */
+  function rawStamp() {
     var d = new Date();
-    var h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
-    var ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
-    return '(' + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s + ' ' + ap + ')';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function fmtStamp(raw) {
+    var m = /^(\d\d):(\d\d):(\d\d)$/.exec(String(raw || ''));
+    if (!m) return String(raw || '');
+    try {
+      var d = new Date();
+      d.setHours(+m[1], +m[2], +m[3], 0);
+      return new Intl.DateTimeFormat(i18n.lang(), {
+        hour: prefs.clock24 ? '2-digit' : 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: !prefs.clock24
+      }).format(d);
+    } catch (e) {
+      return m[1] + ':' + m[2] + ':' + m[3];
+    }
   }
 
   function mySN() {
@@ -1698,9 +1734,11 @@
     if (who === 'sys') {
       line.innerHTML = '<span class="sys">' + html + '</span>';
     } else {
-      var name = who === 'parent' ? mySN() : 'VaultAdvisor';
+      var name = who === 'parent' ? mySN() : i18n.t('VaultAdvisor');
       var cls = who === 'parent' ? 'who-you' : 'who-adv';
-      line.innerHTML = '<span class="who ' + cls + '">' + escapeHtml(name) + ' ' + timeStamp() + ':</span> ' + html;
+      var ts = rawStamp();
+      line.innerHTML = '<span class="who ' + cls + '" data-ts="' + escapeHtml(ts) + '">' +
+        escapeHtml(name) + ' (' + escapeHtml(fmtStamp(ts)) + '):</span> ' + html;
     }
     transcript.appendChild(line);
     transcript.scrollTop = transcript.scrollHeight;
