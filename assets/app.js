@@ -931,10 +931,10 @@
   var ART_ON = [[0], [0, 1], [1, 2], [2, 3]];
   var ART_DONE = [[], [], [0], [0, 1]];
   var ART_NOTE = [
-    'written by hand. Read before it goes in.',
-    'asked the way you say it. Everything is searched.',
-    'only the pages that answer you.',
-    'with the notes behind it. Check it yourself.'
+    'Written by hand. Read before it goes in.',
+    'Asked the way you say it. Everything is searched.',
+    'Only the pages that answer you.',
+    'With the notes behind it. Check it yourself.'
   ];
   var hwArt = $('#hwArt');
   var hwArtNote = $('#hwArtNote');
