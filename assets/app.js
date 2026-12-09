@@ -125,10 +125,13 @@
     var m = i18n.metaFor(code);
     prefs.lang = m.code;
     savePrefs();
+    // i18n.set updates the current language synchronously, so the select has to
+    // be repainted after it runs: painted first, it reset the picker to the
+    // outgoing language and the control sat there reading "English" under a
+    // Spanish page.
+    var ready = i18n.set(m.code);
     paintLangSelects();
-    // The language table is its own file now, fetched on first selection, so
-    // anything built from the table waits for it to arrive.
-    return i18n.set(m.code).then(function () {
+    return ready.then(function () {
       // canned preview answers are shipped per language, so re-render the ones
       // already on screen instead of trying to translate them in place
       $$('[data-canned]').forEach(function (el) {
@@ -864,6 +867,9 @@
       snDropdown.appendChild(b);
     });
     document.body.appendChild(snDropdown);
+    // Built from raw English labels above, so it needs the same pass as any
+    // panel the app builds at runtime; without it the menu stayed English.
+    i18n.apply(snDropdown);
     snPick.setAttribute('aria-expanded', 'true');
     var first = $('button', snDropdown);
     if (first) first.focus();
@@ -928,6 +934,9 @@
       onOpen: function (m) {
         var sel = $('#prefLang', m);
         buildLangSelect(sel);
+        // the picker is built fresh each time the dialog opens, so it has to be
+        // pointed at the current language or it opens reading "English"
+        if (sel) sel.value = i18n.lang();
         if (sel) sel.addEventListener('change', function () { setLang(sel.value, false); });
       }
     });

@@ -43,6 +43,11 @@
 
   var cur = 'en';
 
+  /* The tab title is chrome too: it is the one string a visitor sees before the
+     page paints, and before this it stayed English under every language. Kept
+     from the document so English does not need a table entry. */
+  var TITLE = document.title;
+
   /* Subtrees that must never be machine-translated: the conversation itself
      (answers already arrive in the chosen language, and the visitor's own
      words are theirs), the composer, scripts, and anything we render from the
@@ -55,6 +60,14 @@
     return LANGS[0];
   }
   function meta() { return metaFor(cur); }
+
+  /* The tab title follows the language table; English keeps the document's own
+     title, which is where TITLE came from. */
+  function applyTitle() {
+    var d = dict();
+    var t = (d && d.meta && d.meta.title) || TITLE;
+    if (document.title !== t) document.title = t;
+  }
 
   /* Parameterised strings the page builds at runtime. Kept as templates per
      language so word order survives translation. */
@@ -261,9 +274,10 @@
     html.setAttribute('lang', cur);
     if (m.dir === 'rtl') html.setAttribute('dir', 'rtl');
     else html.removeAttribute('dir');
+    applyTitle();
     apply(document.body);
     if (cur === 'en' || I18N[cur]) return Promise.resolve(cur);
-    return load(cur).then(function () { apply(document.body); return cur; },
+    return load(cur).then(function () { applyTitle(); apply(document.body); return cur; },
       function () { return cur; });
   }
 
