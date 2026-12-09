@@ -237,7 +237,9 @@
     overflow: hidden; line-height: 0;
     background: #fff;
   }
-  .hw-svg { display: block; flex: none; max-width: 100%; height: auto; }
+  /* The canvas is a drawing, not prose: keep it LTR so the step numbers stay
+     in front of the words in Arabic, Urdu and the other RTL languages. */
+  .hw-svg { display: block; flex: none; max-width: 100%; height: auto; direction: ltr; }
   .hw-svg text { font-family: Tahoma, 'MS Sans Serif', Geneva, Verdana, sans-serif; }
   .hw-svg .canvas { fill: url(#hwGrid); }
   .hw-svg .st { transition: opacity .25s; }
@@ -346,6 +348,8 @@
     flex: none; padding: 0 4px; font-size: 9px; line-height: 13px;
     border-width: 1px;
   }
+  #howtowin .hw-play::before { content: "\25B6\00a0"; }
+  #howtowin .hw-play[aria-pressed="true"]::before { content: "\275A\275A\00a0"; }
   #howtowin .hw-play[aria-pressed="true"] { border-color: #808080 #fff #fff #808080; }
 
   @keyframes hw-blink { 50% { opacity: 0; } }

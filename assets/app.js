@@ -912,14 +912,14 @@
   }
   /* how it works window */
   var STEPS = [
-    { name: 'Curate', sum: 'Read First',
-      body: 'People who know the field write it. Nothing goes in until it is read. Written and checked by hand.' },
-    { name: 'Connect', sum: 'Questions are connected to the Vault',
-      body: 'One question reaches the whole vault. Notes are written the way families type. The vault stays on your machines.' },
-    { name: 'Retrieve', sum: 'Grounded Sources Retrieved',
-      body: 'A question pulls out the right passages. The model sees nothing else. A silent vault gets an honest answer.' },
-    { name: 'Answer', sum: 'Cited and Verified Response',
-      body: 'Replies cite the notes behind them. Clinical questions go to a person. Safety paths fire before the model. A human is always the expert.' }
+    { name: 'Your experts', sum: 'Written and checked by hand',
+      body: 'Parents, teachers, and specialists write these notes by hand. Every one is read and checked before it goes in.' },
+    { name: 'Your question', sum: 'One question, everything searched',
+      body: 'Ask it the way you would say it out loud. One question searches everything you have written down, and your notes stay on your own machines.' },
+    { name: 'The right page', sum: 'Only the pages that match',
+      body: 'It brings back just the pages that answer you. If nothing matches, it says so instead of guessing.' },
+    { name: 'The answer', sum: 'The sources are shown',
+      body: 'You get a short answer and the notes it came from, so you can check it yourself. Anything clinical goes to a person.' }
   ];
   var hwDetail = $('#hwDetail');
   var currentStep = 0;
@@ -931,10 +931,10 @@
   var ART_ON = [[1], [0, 1], [1, 2], [2, 3]];
   var ART_DONE = [[], [], [0], [0, 1]];
   var ART_NOTE = [
-    'experts write the notes. Nothing goes in unread.',
-    'one question reaches the whole vault.',
-    'the matching passage comes back. Nothing else does.',
-    'every claim cites a note. A person stays the expert.'
+    'written by hand. Read before it goes in.',
+    'asked the way you say it. Everything is searched.',
+    'only the pages that answer you.',
+    'with the notes behind it. Check it yourself.'
   ];
   var hwArt = $('#hwArt');
   var hwArtNote = $('#hwArtNote');
@@ -948,8 +948,8 @@
       g.classList.toggle('is-on', on.indexOf(i) >= 0);
       g.classList.toggle('is-done', done.indexOf(i) >= 0);
     });
-    if (hwArtStep) hwArtStep.textContent = STEPS[idx].name;
-    if (hwArtNote) hwArtNote.textContent = ART_NOTE[idx];
+    if (hwArtStep) { hwArtStep.textContent = STEPS[idx].name; i18n.apply(hwArtStep); }
+    if (hwArtNote) { hwArtNote.textContent = ART_NOTE[idx]; i18n.apply(hwArtNote); }
   }
 
   function selectStep(i, focusRow) {
@@ -973,12 +973,14 @@
      the detail pane stops announcing, or a screen reader hears the whole
      panel re-read every two seconds. */
   var playBtn = $('#hwPlay');
+  var playLbl = $('#hwPlayLbl');
   var playTimer = null;
 
   function setPlaying(on) {
     if (!playBtn) return;
     playBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    playBtn.innerHTML = on ? '&#10074;&#10074; Pause' : '&#9654; Play';
+    playLbl.textContent = on ? 'Pause' : 'Play';
+    i18n.apply(playLbl);
     hwDetail.setAttribute('aria-live', on ? 'off' : 'polite');
     if (playTimer) { clearInterval(playTimer); playTimer = null; }
     if (on) {
@@ -1070,10 +1072,10 @@
 
   /* ---------------------------------------------------------------- buddy list */
   var stepInfo = {
-    curate:   { head: 'STEP 1: Curate',   body: 'People who know the field write it. Nothing goes in until it is read. Written and checked by hand.', sub: 'read first' },
-    connect:  { head: 'STEP 2: Connect',  body: 'One question reaches the whole vault. Notes are written the way families type. The vault stays on your machines.', sub: 'one question, whole vault' },
-    retrieve: { head: 'STEP 3: Retrieve', body: 'A question pulls out the right passages. The model sees nothing else. A silent vault gets an honest answer.', sub: 'right passages only' },
-    answer:   { head: 'STEP 4: Answer',   body: 'Replies cite the notes behind them. Clinical questions go to a person. Safety paths fire before the model. A human is always the expert.', sub: 'cited, human expert' }
+    curate:   { head: 'STEP 1: Your experts',   body: 'Parents, teachers, and specialists write these notes by hand. Every one is read and checked before it goes in.', sub: 'written by hand' },
+    connect:  { head: 'STEP 2: Your question',  body: 'Ask it the way you would say it out loud. One question searches everything you have written down, and your notes stay on your own machines.', sub: 'ask it in your words' },
+    retrieve: { head: 'STEP 3: The right page', body: 'It brings back just the pages that answer you. If nothing matches, it says so instead of guessing.', sub: 'matching pages only' },
+    answer:   { head: 'STEP 4: The answer',     body: 'You get a short answer and the notes it came from, so you can check it yourself. Anything clinical goes to a person.', sub: 'sources shown' }
   };
 
   $$('.buddy').forEach(function (b) {

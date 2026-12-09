@@ -135,16 +135,16 @@
   </div>
   <div class="steps inset" id="hwSteps" role="tablist" aria-label="The four steps">
     <button class="hw-step" type="button" role="tab" aria-selected="true" data-step="0">
-      <span class="num">1</span><span><span class="name">Curate</span><span class="sum">Read First</span></span>
+      <span class="num">1</span><span><span class="name">Your experts</span><span class="sum">Written and checked by hand</span></span>
     </button>
     <button class="hw-step" type="button" role="tab" aria-selected="false" data-step="1">
-      <span class="num">2</span><span><span class="name">Connect</span><span class="sum">Questions are connected to the Vault</span></span>
+      <span class="num">2</span><span><span class="name">Your question</span><span class="sum">One question, everything searched</span></span>
     </button>
     <button class="hw-step" type="button" role="tab" aria-selected="false" data-step="2">
-      <span class="num">3</span><span><span class="name">Retrieve</span><span class="sum">Grounded Sources Retrieved</span></span>
+      <span class="num">3</span><span><span class="name">The right page</span><span class="sum">Only the pages that match</span></span>
     </button>
     <button class="hw-step" type="button" role="tab" aria-selected="false" data-step="3">
-      <span class="num">4</span><span><span class="name">Answer</span><span class="sum">Cited and Verified Response</span></span>
+      <span class="num">4</span><span><span class="name">The answer</span><span class="sum">The sources are shown</span></span>
     </button>
   </div>
   <!-- The simulation: a fixed-size Win95 applet canvas, 366px wide, so the
@@ -179,7 +179,7 @@
       <!-- 1 PROMPT -->
       <g class="st" data-st="0">
         <rect class="tagbg" x="8" y="2" width="68" height="11"/>
-        <text class="tag" x="42" y="11" text-anchor="middle">1 PROMPT</text>
+        <text class="tag" x="42" y="11" text-anchor="middle">1 QUESTION</text>
         <rect class="pnl" x="6" y="14" width="72" height="84"/>
         <path class="pnl-hi" d="M7 15h70M7 15v82"/>
         <path class="pnl-lo" d="M7 97h70M77 15v82"/>
@@ -231,7 +231,7 @@
       <!-- 3 SOURCE -->
       <g class="st" data-st="2">
         <rect class="tagbg" x="196" y="2" width="68" height="11"/>
-        <text class="tag" x="230" y="11" text-anchor="middle">3 SOURCE</text>
+        <text class="tag" x="230" y="11" text-anchor="middle">3 PAGE</text>
         <rect class="pnl" x="194" y="14" width="72" height="84"/>
         <path class="pnl-hi" d="M195 15h70M195 15v82"/>
         <path class="pnl-lo" d="M195 97h70M265 15v82"/>
@@ -278,10 +278,10 @@
       </g>
     </svg>
   </div>
-  <div class="hw-status pa-noi18n">
+  <div class="hw-status">
     <span class="hw-dot" aria-hidden="true"></span>
-    <span class="hw-note"><b id="hwArtStep">Curate</b>: <span id="hwArtNote">experts write the notes. Nothing goes in unread.</span></span>
-    <button class="hw-play btn3d" id="hwPlay" type="button" aria-pressed="false" title="Run the four steps in order">&#9654; Play</button>
+    <span class="hw-note"><b id="hwArtStep">Your experts</b>: <span id="hwArtNote">written by hand. Read before it goes in.</span></span>
+    <button class="hw-play btn3d" id="hwPlay" type="button" aria-pressed="false" title="Run the four steps in order"><span id="hwPlayLbl">Play</span></button>
   </div>
   <div id="hwDetail" class="inset" aria-live="polite"></div>
   <span class="rz rz-e" data-dir="e" aria-hidden="true"></span>
