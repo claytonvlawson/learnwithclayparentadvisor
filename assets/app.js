@@ -110,6 +110,17 @@
     });
   }
 
+  /* The first-run panel's second sentence carries two bold links, so it is one
+     template per language rather than three fragment keys that would freeze
+     English word order. It is marked .pa-noi18n: the template is already in the
+     chosen language, and a walker pass over it would cache the translation as
+     its English source. */
+  var buddyAsk = $('#buddyAsk');
+  function paintBuddyAsk() {
+    if (!buddyAsk) return;
+    buddyAsk.innerHTML = i18n.tpl('buddyAsk');
+  }
+
   function setLang(code, announce) {
     var m = i18n.metaFor(code);
     prefs.lang = m.code;
@@ -124,8 +135,10 @@
         el.innerHTML = i18n.canned(el.getAttribute('data-canned'));
       });
       i18n.apply(document.body);
+      paintBuddyAsk();
       paintGreeting(false);
       paintSound();
+      tickClock(); // the AM/PM words and the weekday follow the language
       if (announce) toast(i18n.tpl('languageChanged', { name: m.native }));
     });
   }
@@ -151,18 +164,37 @@
 
   /* ---------------------------------------------------------------- clock */
   var clockEl = $('#clock');
+
+  /* The taskbar clock is the one place the browser's own locale data beats a
+     string table: 12/24 hour, the AM/PM words and the weekday all come from
+     Intl in the chosen language, so Korean gets 오전 and Arabic gets ص. */
+  function clockText(d) {
+    try {
+      return new Intl.DateTimeFormat(i18n.lang(), {
+        hour: prefs.clock24 ? '2-digit' : 'numeric',
+        minute: '2-digit',
+        hour12: !prefs.clock24
+      }).format(d);
+    } catch (e) {
+      var h = d.getHours(), mm = (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+      if (prefs.clock24) return (h < 10 ? '0' : '') + h + ':' + mm;
+      return (h % 12 || 12) + ':' + mm + ' ' + (h >= 12 ? 'PM' : 'AM');
+    }
+  }
+  function clockDate(d) {
+    try {
+      return new Intl.DateTimeFormat(i18n.lang(), {
+        weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+      }).format(d);
+    } catch (e) {
+      return d.toDateString();
+    }
+  }
+
   function tickClock() {
     var d = new Date();
-    var h = d.getHours(), m = d.getMinutes();
-    var mm = (m < 10 ? '0' : '') + m;
-    if (prefs.clock24) {
-      clockEl.textContent = (h < 10 ? '0' : '') + h + ':' + mm;
-    } else {
-      var ap = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      clockEl.textContent = h + ':' + mm + ' ' + ap;
-    }
-    clockEl.setAttribute('aria-label', d.toDateString() + ', ' + clockEl.textContent);
+    clockEl.textContent = clockText(d);
+    clockEl.setAttribute('aria-label', clockDate(d) + ', ' + clockEl.textContent);
   }
   tickClock();
   setInterval(tickClock, 10000);
@@ -172,7 +204,7 @@
     tickClock();
     refreshChecks();
     var d = new Date();
-    toast(d.toDateString() + ', ' + (prefs.clock24 ? '24 hour clock on' : '12 hour clock on'));
+    toast(clockDate(d) + ', ' + (prefs.clock24 ? '24 hour clock on' : '12 hour clock on'));
   });
 
   /* ---------------------------------------------------------------- sounds */
@@ -1227,6 +1259,9 @@
     document.body.appendChild(pickerEl);
     pickerEl.addEventListener('mousedown', function (e) { e.preventDefault(); e.stopPropagation(); });
     btn.setAttribute('aria-expanded', 'true');
+    // the swatch and smiley labels are built from a colour or an emoticon, so
+    // they arrive as English templates and need the pass like any other panel
+    i18n.apply(pickerEl);
   }
   colorBtn.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep composer selection
   smileyBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });

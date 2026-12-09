@@ -14,6 +14,7 @@ import html
 import json
 import os
 import re
+from html.parser import HTMLParser
 
 from conftest import ROOT
 
@@ -115,3 +116,66 @@ def test_the_templates_carry_the_english_placeholders():
 
 def test_english_is_not_a_table():
     assert not os.path.exists(os.path.join(LANG_DIR, "en.js"))
+
+
+# Text in the markup that is a name, not copy: the product and the AIM chrome
+# glyphs. Everything else a visitor can read in the markup must be a table key,
+# because the walker keys on the exact English string and a missing key is
+# silently left in English.
+STATIC_ALLOWED = {
+    "Parent Advisor: AIM Edition",
+    "Parent Advisor:",
+    "VisitingParent",       # the default screen name, a value not copy
+    "learnwithclay.ai",     # the site address in the credit line
+    "\U0001F50A Sounds",    # repainted by paintSound() with a translated word
+}
+
+
+class _StaticText(HTMLParser):
+    """Collects the text nodes the i18n walker will visit in index.html."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.out = []
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        cls = (dict(attrs).get("class") or "").split()
+        # scripts, styles, pre-translated blocks and the menu bars (their
+        # labels are swapped whole, mnemonic and all) are not text-keyed
+        blocked = tag in ("script", "style") or "pa-noi18n" in cls or "menubar" in cls
+        self.stack.append((tag, blocked))
+        if blocked:
+            self.skip += 1
+
+    def handle_endtag(self, tag):
+        if self.stack:
+            _, blocked = self.stack.pop()
+            if blocked:
+                self.skip = max(0, self.skip - 1)
+
+    def handle_data(self, data):
+        if self.skip:
+            return
+        text = " ".join(data.split())
+        if text:
+            self.out.append(text)
+
+
+def test_every_readable_string_in_the_markup_is_a_key():
+    source = re.sub(r"<!--.*?-->", "", open(HTML, encoding="utf-8").read(), flags=re.S)
+    parser = _StaticText()
+    parser.feed(source)
+    keys = set(next(iter(locales().values()))["ui"]) | set(english_templates().values())
+    # single glyphs, step numbers, the clock placeholder and percentages are
+    # chrome that carries no words to translate
+    words = [v for v in parser.out if len(re.findall(r"[^\W\d_]", v)) >= 2]
+    missing = sorted(v for v in words if v not in keys and v not in STATIC_ALLOWED)
+    assert missing == [], "markup text with no table key stays English: %r" % missing
+
+
+def test_every_template_the_script_asks_for_exists():
+    keys = set(english_templates())
+    asked = set(re.findall(r"i18n\.tpl\(\s*'(\w+)'", open(APP, encoding="utf-8").read()))
+    assert asked <= keys, sorted(asked - keys)

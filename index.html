@@ -32,7 +32,7 @@
      had no heading at all: a screen reader's heading list was empty and a
      search engine had nothing to title the page with. Visually hidden because
      the sign-on dialog carries the visible title. -->
-<h1 class="sr-only">Parent Advisor: a knowledge base your experts control, and the assistant that answers out of it</h1>
+<h1 class="sr-only">Parent Advisor: <span>A knowledge base your experts control, and the assistant that answers out of it.</span></h1>
 
 <!-- ============ SIGN ON ============ -->
 <div id="signon">
@@ -106,8 +106,8 @@
   </div>
   <div id="buddyinfo" class="inset" aria-live="polite">
     <div class="bi-head">Welcome, VisitingParent</div>
-    A knowledge base your experts control, and the assistant that answers out of it.
-    Open <b>How It Works</b> for the four steps. IM <b>VaultAdvisor</b> to ask a question.
+    <span class="bi-line">A knowledge base your experts control, and the assistant that answers out of it.</span>
+    <span class="bi-ask pa-noi18n" id="buddyAsk"></span>
   </div>
   <span class="rz rz-e" data-dir="e" aria-hidden="true"></span>
   <span class="rz rz-s" data-dir="s" aria-hidden="true"></span>
@@ -152,8 +152,9 @@
        vault is opened first, a question is asked into it, one grounded
        passage comes back out, and it lands as a cited answer. Decorative for
        assistive tech (the steps list and the detail pane already carry the
-       meaning), and .pa-noi18n so the i18n walker leaves the labels alone. -->
-  <div class="hw-art inset pa-noi18n" id="hwArt" data-stage="0" aria-hidden="true">
+       meaning), so the station tags ("1 VAULT") are the only text in it and
+       they go through the ordinary table like the rest of the chrome. -->
+  <div class="hw-art inset" id="hwArt" data-stage="0" aria-hidden="true">
     <svg class="hw-svg" viewBox="0 0 366 106" width="366" height="106" focusable="false">
       <defs>
         <pattern id="hwGrid" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -362,7 +363,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div id="credit">
-  A knowledge base your experts control, and the assistant that answers out of it<br>
+  <span class="credit-line">A knowledge base your experts control, and the assistant that answers out of it.</span><br>
   Built by Clayton Lawson &middot; <a href="https://learnwithclay.ai" target="_blank" rel="noopener">learnwithclay.ai</a>
 </div>
 

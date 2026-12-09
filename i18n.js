@@ -67,7 +67,11 @@
       args: function (m) { return { n: m[1] }; } },
     { re: /^Answered from (\d+) vault passages\.$/, key: 'answeredFrom',
       args: function (m) { return { n: m[1] }; } },
-    { re: /^Talk To Me \((\d+\/\d+)\)$/, key: 'talkToMe', args: function (m) { return { n: m[1] }; } }
+    { re: /^Talk To Me \((\d+\/\d+)\)$/, key: 'talkToMe', args: function (m) { return { n: m[1] }; } },
+    /* Chrome whose English is built from a number or a code, so the whole
+       string is a template rather than a table entry per value. */
+    { re: /^Text color (#[0-9A-Fa-f]{6})$/, key: 'textColor', args: function (m) { return { hex: m[1] }; } },
+    { re: /^Smiley (.+)$/, key: 'smiley', args: function (m) { return { code: m[1] }; } }
   ];
 
   function fill(tpl, vars) {
@@ -90,7 +94,13 @@
     citedFromMany: 'Cited from the vault ({n} sources):',
     answeredFrom: 'Answered from {n} vault passages.',
     talkToMe: 'Talk To Me ({n})',
-    languageChanged: 'Language changed to {name}'
+    languageChanged: 'Language changed to {name}',
+    /* The first-run panel: the sentence before this one is a plain table key,
+       and the half with the two bold links is a template so a language can put
+       the bold words where its own word order needs them. */
+    buddyAsk: 'Open <b>How It Works</b> for the four steps. IM <b>VaultAdvisor</b> to ask a question.',
+    textColor: 'Text color {hex}',
+    smiley: 'Smiley {code}'
   };
 
   /* English text that maps to a template rather than a plain word. */
@@ -185,6 +195,12 @@
         // chrome and must still follow the language
         if (el.id === 'chatInput') {
           doAttr(el, 'data-placeholder');
+          doAttr(el, 'aria-label');
+          continue;
+        }
+        // the transcript is skipped as content (the answers arrive already in
+        // the chosen language) but its own label is chrome
+        if (el.id === 'chatTranscript') {
           doAttr(el, 'aria-label');
           continue;
         }
