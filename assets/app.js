@@ -913,7 +913,7 @@
   /* how it works window */
   var STEPS = [
     { name: 'Your experts', sum: 'Written and checked by hand',
-      body: 'Parents, teachers, and specialists write these notes by hand. Every one is read and checked before it goes in.' },
+      body: 'The Vault contains over 1300+ curated research articles and written lit reviews by Clay. All sources are peer-reviewed. Every one is read and checked before it goes in.' },
     { name: 'Your question', sum: 'One question, everything searched',
       body: 'Ask it the way you would say it out loud. One question searches everything you have written down, and your notes stay on your own machines.' },
     { name: 'The right page', sum: 'Only the pages that match',
@@ -1072,7 +1072,7 @@
 
   /* ---------------------------------------------------------------- buddy list */
   var stepInfo = {
-    curate:   { head: 'STEP 1: Your experts',   body: 'Parents, teachers, and specialists write these notes by hand. Every one is read and checked before it goes in.', sub: 'written by hand' },
+    curate:   { head: 'STEP 1: Your experts',   body: 'The Vault contains over 1300+ curated research articles and written lit reviews by Clay. All sources are peer-reviewed. Every one is read and checked before it goes in.', sub: 'written by hand' },
     connect:  { head: 'STEP 2: Your question',  body: 'Ask it the way you would say it out loud. One question searches everything you have written down, and your notes stay on your own machines.', sub: 'ask it in your words' },
     retrieve: { head: 'STEP 3: The right page', body: 'It brings back just the pages that answer you. If nothing matches, it says so instead of guessing.', sub: 'matching pages only' },
     answer:   { head: 'STEP 4: The answer',     body: 'You get a short answer and the notes it came from, so you can check it yourself. Anything clinical goes to a person.', sub: 'sources shown' }
