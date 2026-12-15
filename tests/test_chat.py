@@ -4,6 +4,8 @@ The advisor API is stubbed, so these assert the front end's contract: what it
 sends, and that an answer plus its citations reach the transcript instead of
 being swallowed by a render error.
 """
+import json
+
 from conftest import API_GLOB, sign_on, wait_for_text
 
 
@@ -71,6 +73,85 @@ def test_sanitizer_strips_a_dangerous_link_from_the_api(app_page):
     app_page.wait_for_selector(".mline[data-who='advisor']", timeout=30000)
     hrefs = app_page.eval_on_selector_all("a", "els => els.map(e => e.getAttribute('href'))")
     assert not any(h and h.lower().startswith("javascript:") for h in hrefs)
+
+
+# A citation url is a link a reader clicks, so it must not be able to leave the
+# origin through a value the URL parser reads as a delimiter rather than as
+# data. "\" is a path separator to a special scheme, so "/\evil.com" is parsed
+# as "//evil.com": safeHref's site-relative branch tested only for a second
+# character that is not "/", and a backslash passed that test. The listed
+# cases are the parser forms that fold, plus the schemes already refused.
+FOLDING_URLS = [
+    "/\\evil.com",
+    "\\\\evil.com",
+    "/\\/evil.com",
+    "java\tscript:alert(1)",
+    "java\nscript:alert(1)",
+    " javascript:alert(1)",
+    "//evil.com/x",
+    "data:text/html,<script>alert(1)</script>",
+]
+
+
+def test_a_citation_url_cannot_resolve_to_another_origin(app_page):
+    # First: the hazard is real, not hypothetical. If any of these values
+    # reached a rendered href, the browser would resolve it off-origin.
+    resolved = app_page.evaluate(
+        """(values) => values.map(v => {
+             try { return new URL(v, document.baseURI).href; }
+             catch (e) { return ''; }
+           })""",
+        FOLDING_URLS,
+    )
+    origin = app_page.evaluate("location.origin")
+    # "/\evil.com" and its relatives do resolve to evil.com, which is exactly
+    # why the renderer has to refuse them instead of trusting the parser.
+    assert resolved[0].startswith("https://evil.com") or resolved[0].startswith("http://evil.com")
+    assert any(not r.startswith(origin) for r in resolved), \
+        "no candidate would leave the origin; the regression below proves nothing"
+
+    # Then: none of them survives into a citation link. The controlled link
+    # goes first because the panel renders at most eight rows.
+    payload = json.dumps({
+        "answer": "See the note.",
+        "citations": [{"title": "good", "url": "https://doi.org/10.1093/deafed/enz012"}] +
+                     [{"title": "note %d" % i, "url": u}
+                      for i, u in enumerate(FOLDING_URLS[:7])],
+    })
+    app_page.unroute(API_GLOB)
+    app_page.route(API_GLOB, lambda route: route.fulfill(
+        status=200, content_type="application/json", body=payload))
+    ask(app_page, "show me the note")
+    app_page.wait_for_selector(".mline[data-who='advisor']", timeout=30000)
+    app_page.wait_for_selector("a.doi-link", timeout=30000)
+
+    hrefs = app_page.eval_on_selector_all(
+        "a.doi-link", "els => els.map(e => new URL(e.href, document.baseURI).href)")
+    assert hrefs, "no links rendered at all"
+    assert all(h.startswith(origin) or h.startswith("https://doi.org/") for h in hrefs), hrefs
+    # The controlled link still renders: the guard must not have closed the
+    # feature it protects.
+    assert any(h == "https://doi.org/10.1093/deafed/enz012" for h in hrefs), hrefs
+    # And the bad rows are still shown, as plain text rather than as a link.
+    wait_for_text(app_page, "note 0", selector="#chatTranscript")
+
+
+def test_a_site_relative_citation_url_still_renders(app_page):
+    # The guard on the site-relative branch must reject off-origin values
+    # without rejecting the on-origin ones the branch exists for.
+    app_page.unroute(API_GLOB)
+    app_page.route(API_GLOB, lambda route: route.fulfill(
+        status=200,
+        content_type="application/json",
+        body=json.dumps({
+            "answer": "See the note.",
+            "citations": [{"title": "local note", "url": "/docs/im-window.png"}],
+        })))
+    ask(app_page, "show me the note")
+    app_page.wait_for_selector("a.doi-link", timeout=30000)
+    href = app_page.get_attribute("a.doi-link", "href")
+    assert href == "/docs/im-window.png", href
+    assert app_page.get_attribute("a.doi-link", "rel") == "noopener noreferrer"
 
 
 def test_pasted_html_is_not_trusted(app_page):

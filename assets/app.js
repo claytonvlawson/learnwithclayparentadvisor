@@ -1794,11 +1794,29 @@
   }
   /* Only http(s), mailto and tel survive as link targets. A citation url comes
      from the API response, so a javascript: or data: value there would run as
-     soon as a reader clicked it. Anything else renders as plain text. */
+     soon as a reader clicked it. Anything else renders as plain text.
+     Backslashes and control characters are refused before the allowlist runs,
+     because the URL parser treats them as delimiters rather than data: it folds
+     "\" to "/" in a special scheme, so "/\evil.com" is parsed as the
+     protocol-relative "//evil.com" and resolves to another origin, and it
+     strips tabs and newlines out of a scheme, so "java\tscript:" reads as
+     "javascript:". Neither form is a legitimate target for a citation, so the
+     value is dropped rather than repaired. The site-relative branch also
+     re-resolves the value against this page and keeps it only if the origin is
+     unchanged, so a future delimiter this list does not name still cannot
+     leave the site. */
   function safeHref(url) {
     var u = String(url == null ? '' : url).trim();
+    if (/[\\\u0000-\u001f\u007f]/.test(u)) return '';
     if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
-    if (/^\/[^\/]/.test(u)) return u; // site-relative
+    if (/^\/[^\/]/.test(u)) { // site-relative
+      try {
+        var abs = new URL(u, document.baseURI);
+        return (abs.origin === location.origin) ? u : '';
+      } catch (e) {
+        return '';
+      }
+    }
     return '';
   }
   function mdLink(url, label) {
