@@ -265,9 +265,13 @@ what the deploy carries instead of the header:
   `assets/styles.css` paints nothing for that class.
 - `assets/frame-guard.js` loads synchronously from `<head>`: if the document is
   the top window it drops the class, and if it is framed it keeps the page blank
-  and sends the top window to its own URL. A parent that sandboxes the frame
-  without `allow-top-navigation` blocks the redirect and gets a blank frame,
-  which is the point: a framed copy has no UI to redress either way.
+  and tries to send the top window to its own URL. The blank render is the
+  control, not the redirect: a parent that sandboxes the frame without
+  `allow-top-navigation` blocks the redirect, and current Chrome blocks a
+  cross-origin top navigation from a frame with no user gesture, so against the
+  live deploy the frame simply paints nothing and prints one "Unsafe attempt to
+  initiate navigation" error in the parent's console. The redirect still works
+  for a same-origin parent and on older browsers.
 - A `<noscript>` block unlocks the page for a visitor with scripting off, who
   cannot run the guard anyway.
 

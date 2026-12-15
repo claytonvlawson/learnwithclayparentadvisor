@@ -96,14 +96,48 @@ fi
 #    it, so nothing failed.
 API_URL=${API_URL:-https://jetson.tail155e26.ts.net/parent/public/chat}
 PAGE_ORIGIN=${PAGE_ORIGIN:-https://claytonvlawson.github.io}
-api_status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+api_headers=$(curl -sS -D - -o /dev/null --max-time 30 \
   -X POST "$API_URL" -H 'Content-Type: application/json' \
-  -H "Origin: $PAGE_ORIGIN" -d '{}' 2>/dev/null || echo 000)
+  -H "Origin: $PAGE_ORIGIN" -d '{}' 2>/dev/null || true)
+api_status=$(printf '%s' "$api_headers" | sed -n '1s/^HTTP\/[0-9.]* \([0-9]*\).*/\1/p')
 case $api_status in
   400) echo "ok   400 advisor endpoint (reachable, refuses an empty question)" ;;
   429) echo "ok   429 advisor endpoint (reachable, rate limited)" ;;
   402) echo "FAIL 402 advisor endpoint: the host is paused for payment"; fail=1 ;;
-  *)   echo "FAIL $api_status advisor endpoint (expected 400 or 429)"; fail=1 ;;
+  *)   echo "FAIL ${api_status:-000} advisor endpoint (expected 400 or 429)"; fail=1 ;;
 esac
+
+# 4b. the guards the README calls part of the contract, asserted and not just
+#     described. A status code alone would still pass if someone dropped the
+#     Origin echo, the Vary, the signed visitor cookie or re-added a stack-
+#     naming Server header; each of those silently weakens this public route.
+if [ "$api_status" = 400 ] || [ "$api_status" = 429 ]; then
+  acao=$(printf '%s' "$api_headers" | sed -n 's/^[Aa]ccess-[Cc]ontrol-[Aa]llow-[Oo]rigin: *//p' | tr -d '\r')
+  if [ "$acao" = "$PAGE_ORIGIN" ]; then
+    echo "ok   origin allowlist echoes only $PAGE_ORIGIN"
+  else
+    echo "FAIL access-control-allow-origin is '${acao:-<absent>}', expected '$PAGE_ORIGIN'"; fail=1
+  fi
+  if printf '%s' "$api_headers" | grep -qi '^[Vv]ary:.*Origin'; then
+    echo "ok   vary: Origin present"
+  else
+    echo "FAIL vary: Origin missing (a cache could serve one origin's grant to another)"; fail=1
+  fi
+  if printf '%s' "$api_headers" | grep -qi '^[Ss]erver:.*\(python\|BaseHTTP\)'; then
+    echo "FAIL server header names the stack: $(printf '%s' "$api_headers" | sed -n 's/^[Ss]erver: *//p' | tr -d '\r')"; fail=1
+  else
+    echo "ok   server header is generic"
+  fi
+  cookie=$(printf '%s' "$api_headers" | sed -n 's/^[Ss]et-[Cc]ookie: *//p' | tr -d '\r')
+  case $cookie in
+    pa_v1=*)
+      if printf '%s' "$cookie" | grep -qi 'HttpOnly' && printf '%s' "$cookie" | grep -qi 'SameSite=None'; then
+        echo "ok   signed visitor cookie issued (pa_v1, HttpOnly, SameSite=None)"
+      else
+        echo "FAIL visitor cookie missing HttpOnly or SameSite=None: $cookie"; fail=1
+      fi ;;
+    *) echo "FAIL no signed pa_v1 cookie on a cookie-less request (rate-limit key would fall back to client-supplied ids)"; fail=1 ;;
+  esac
+fi
 
 exit $fail

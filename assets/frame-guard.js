@@ -15,9 +15,15 @@
                     and try to take the top window to our own URL
 
    The hiding is not belt-and-braces styling, it is the control: a framed copy
-   that cannot escape still renders nothing, so there is no UI to overlay. A
-   parent that sandboxes us without allow-top-navigation blocks the redirect
-   (the assignment throws, hence the catch) and gets a blank frame.
+   that cannot escape still renders nothing, so there is no UI to overlay. That
+   is the property that has to survive, because the redirect often cannot happen:
+   a parent that sandboxes us without allow-top-navigation blocks it, and modern
+   Chrome blocks any cross-origin top navigation from a frame that has not
+   received a user gesture ("Unsafe attempt to initiate navigation ... is neither
+   same-origin with its target nor has it received a user gesture", observed
+   against the live deploy). The assignment throws in the first case and logs
+   that error in the second; both leave the frame blank, which is the point. The
+   redirect still pays off for a same-origin parent and on older browsers.
 
    This is weaker than a header: it needs JavaScript, and a browser with
    scripting off runs the <noscript> fallback in index.html instead, which suits
