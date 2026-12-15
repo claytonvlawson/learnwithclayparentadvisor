@@ -145,9 +145,11 @@ the four rules below.
    so the guards are limits and an allowlist, never a token shipped to the
    browser.
 
-The public route is also described in the backend's `ARCHITECTURE.md`; the
-neutral-hostname question (the funnel name currently carries the machine's own
-name) is tracked there.
+The public route is also described in the backend's `ARCHITECTURE.md`. The page
+posts to `https://learnwithclay.ai/api/parent/chat` (the site's proxy, behind
+Cloudflare) so a visitor's browser never sees the Jetson's `Server` header or
+node name; the funnel URL above answers the same contract and is kept as the
+rollback, one constant and one deploy away.
 
 ## Running it
 
