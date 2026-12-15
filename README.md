@@ -16,7 +16,9 @@ they first talked to strangers about hard things.
 ![The advisor window after one question](docs/im-window.png)
 
 - Live: https://claytonvlawson.github.io/learnwithclayparentadvisor/
-- Backend it calls: https://jetson.tail155e26.ts.net/parent/public/chat
+- Backend it calls: https://learnwithclay.ai/api/parent/chat (the site's own
+  proxy to the advisor; the Tailscale funnel `https://jetson.tail155e26.ts.net/parent/public/chat`
+  answers the same contract and is the rollback)
 - No build step, no framework, no dependencies in the shipped page
 
 ## What it does
@@ -71,8 +73,12 @@ Screen to code:
 
 One endpoint. The page posts a question and expects an answer plus citations.
 
-    POST https://jetson.tail155e26.ts.net/parent/public/chat
+    POST https://learnwithclay.ai/api/parent/chat
     Content-Type: application/json
+
+The same contract answers directly on the Tailscale funnel
+(`https://jetson.tail155e26.ts.net/parent/public/chat`), which is kept as the
+rollback path: switching between the two is one constant in `assets/app.js`.
 
     {"question": "...", "sessionId": "...", "language": "es"}
 

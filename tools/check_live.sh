@@ -94,7 +94,11 @@ fi
 #    nothing since 2026-11-14, because the API was a Vercel function on a paused
 #    account answering 402 DEPLOYMENT_DISABLED. Nothing in this script looked at
 #    it, so nothing failed.
-API_URL=${API_URL:-https://jetson.tail155e26.ts.net/parent/public/chat}
+#    The default is the route the page actually posts to (the site proxy, in
+#    front of Cloudflare). The funnel URL answers the same contract and is the
+#    rollback, so pass API_URL=https://jetson.tail155e26.ts.net/parent/public/chat
+#    to probe that path instead.
+API_URL=${API_URL:-https://learnwithclay.ai/api/parent/chat}
 PAGE_ORIGIN=${PAGE_ORIGIN:-https://claytonvlawson.github.io}
 api_headers=$(curl -sS -D - -o /dev/null --max-time 30 \
   -X POST "$API_URL" -H 'Content-Type: application/json' \

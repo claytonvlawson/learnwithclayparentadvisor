@@ -22,16 +22,17 @@
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var SITE = 'https://learnwithclay.ai';
   var CONSULT = 'https://calendly.com/clayton-learnwithclay';
-  /* The advisor service, reached through its own Tailscale Funnel. It used to
-     be proxied by a Vercel function on learnwithclay.ai; that account can be
-     paused (it was on 2026-11-23: 402 DEPLOYMENT_DISABLED) and pausing it took
-     the whole advisor down with it, because the page and the proxy shared the
-     account. The funnel answers the same contract from the same server, one
-     hop shorter. `/public/chat` is the token-free browser route: a browser
+  /* The advisor service, reached through this project's own domain rather than
+     the machine's Tailscale funnel. Both routes end at the same process on the
+     same Jetson: learnwithclay.ai/api/parent/chat is the site's own proxy to
+     /public/chat, and it is the one the page uses now, because Cloudflare
+     answers in front of it (no Python version, no node name in the reply).
+     The funnel URL is still live and is the rollback: one constant, one deploy.
+     `/public/chat` is the token-free browser route: a browser
      cannot hold a bearer token, so it is guarded by an exact-match Origin
      allowlist plus burst and daily limits on both the visitor and the IP.
      Nothing secret belongs on this page for that reason -- no token, no key. */
-  var API = 'https://jetson.tail155e26.ts.net/parent/public/chat';
+  var API = 'https://learnwithclay.ai/api/parent/chat';
 
   /* One stable id per browser, so the advisor's question budget follows the
      visitor rather than the network they happen to share with a whole school

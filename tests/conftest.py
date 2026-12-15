@@ -11,6 +11,7 @@ import http.server
 import importlib.util
 import json
 import os
+import re
 import socket
 import threading
 
@@ -94,11 +95,14 @@ def app_page(browser, base_url):
         context.close()
 
 
-# The endpoint the page posts to, as a Playwright glob. One constant so a host
-# change is one edit: when the page moved off the Vercel proxy (2026-11-23) the
-# old literal pattern in 22 route calls stopped matching, and eight tests failed
-# looking like render bugs rather than an un-stubbed network.
-API_GLOB = "**/public/chat"
+# The endpoint the page posts to, as a Playwright matcher. One constant so a
+# host change is one edit: when the page moved off the Vercel proxy (2026-11-23)
+# the old literal pattern in 22 route calls stopped matching, and eight tests
+# failed looking like render bugs rather than an un-stubbed network. It matches
+# both live shapes on purpose -- the site proxy (`/api/parent/chat`, what the
+# page uses) and the funnel's own route (`/parent/public/chat`, the rollback) --
+# so flipping the constant in assets/app.js does not silently un-stub the tests.
+API_GLOB = re.compile(r"/(?:public/chat|api/parent/chat)$")
 
 
 @pytest.fixture
