@@ -66,7 +66,10 @@ fi
 # 4. the advisor endpoint itself answers. An empty question is refused with 400
 #    before any generation, so this probe costs nothing and still proves the
 #    route, the Origin allowlist and CORS are live. 429 is also fine: it means
-#    the per-visitor limit saw this runner, which only happens on a live route.
+#    the per-visitor or per-IP limit saw this runner, which only happens on a
+#    live route. Every request counts against the runner's address as well as
+#    any sessionId it sends, so a runner that rotates ids still lands on a
+#    counter (see README "Guards on this public route").
 #
 #    This step exists because the page can be perfect while every answer is
 #    dead: on 2026-11-23 the page served 200 and the advisor had answered

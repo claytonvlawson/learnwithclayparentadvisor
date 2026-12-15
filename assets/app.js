@@ -28,14 +28,17 @@
      the whole advisor down with it, because the page and the proxy shared the
      account. The funnel answers the same contract from the same server, one
      hop shorter. `/public/chat` is the token-free browser route: a browser
-     cannot hold a bearer token, so it is guarded by an Origin allowlist and a
-     per-visitor limit instead. */
+     cannot hold a bearer token, so it is guarded by an exact-match Origin
+     allowlist plus burst and daily limits on both the visitor and the IP.
+     Nothing secret belongs on this page for that reason -- no token, no key. */
   var API = 'https://jetson.tail155e26.ts.net/parent/public/chat';
 
   /* One stable id per browser, so the advisor's question budget follows the
      visitor rather than the network they happen to share with a whole school
-     or household. 8-64 chars of [A-Za-z0-9._-]; anything else is ignored by
-     the server and it falls back to counting the IP. */
+     or household. 8-64 chars of [A-Za-z0-9._-]. The server treats this as one
+     input, never as the only key: every request also counts against the
+     visitor's address, so a new id does not buy a new budget. The server may
+     also set its own signed visitor cookie; this page never reads it. */
   var SESSION_ID = (function () {
     var KEY = 'pa-session', s = '';
     try {

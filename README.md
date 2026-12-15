@@ -103,6 +103,36 @@ used by the backend for rate limiting rather than identity.
 
 The backend itself is a separate service; this repository only consumes it.
 
+### Guards on this public route
+
+The endpoint and the JSON above are deliberately public: the page is static,
+the contract is in this README, and `tools/check_live.sh` probes it. Because
+that is the design, the abuse and cost controls are part of the contract, not
+an implementation detail. Anyone changing either side should preserve all four:
+
+1. **Origin-gated.** The server allows exactly the listed page origins
+   (`https://claytonvlawson.github.io` for the deployed page, plus the two
+   `learnwithclay.ai` hosts and the Netlify mirror) and echoes only the caller's
+   own `Origin` back, with `Vary: Origin`. Any other `Origin` gets `403` and no
+   CORS grant. This stops embedding and cross-site reads; it is not
+   authentication, because a script can send any header it likes.
+2. **Rate-limited per visitor and per IP.** 8 requests/minute and 40/day for a
+   visitor; a looser ceiling on the client address as well, so inventing new
+   `sessionId` values cannot reset the budget. Refusals are `429` with a short
+   message; the daily one points at the booking link.
+3. **Server-issued visitor id.** On first contact the server sets an
+   `HttpOnly`, HMAC-signed cookie under `/parent`. A browser that returns it is
+   budgeted as a known visitor across networks; a cookie that does not verify is
+   ignored, never trusted.
+4. **No credentials in the page.** The route carries no bearer token and none
+   may be added: the whole point is that a static page cannot keep a secret,
+   so the guards are limits and an allowlist, never a token shipped to the
+   browser.
+
+The public route is also described in the backend's `ARCHITECTURE.md`; the
+neutral-hostname question (the funnel name currently carries the machine's own
+name) is tracked there.
+
 ## Running it
 
 Static, so anything that serves files works:
