@@ -1,4 +1,13 @@
-  :root {
+  /* Clickjacking guard. index.html opens with class="fg-locked" on <html> and
+   assets/frame-guard.js, loaded synchronously from <head>, removes it when the
+   document is the top window. A framed copy keeps it and therefore paints
+   nothing, which is the whole mitigation: an iframe that cannot break out still
+   has no UI to redress. The <noscript> block in index.html unlocks the page for
+   a visitor with scripting off. Do not delete this rule without deleting the
+   guard too, or every visit shows a blank page. */
+html.fg-locked { display: none !important; }
+
+:root {
     --desktop: #008080;
     --chrome: #c0c0c0;
     --chrome-hi: #dfdfdf;

@@ -20,8 +20,8 @@ status() {
 }
 
 # 1. the page and every file it loads on a first visit, plus one language table
-for path in / /index.html /i18n.js /i18n/es.js /assets/app.js /assets/styles.css \
-            /aol-figure.png /win-flag.png /docs/im-window.png; do
+for path in / /index.html /i18n.js /i18n/es.js /assets/app.js /assets/frame-guard.js \
+            /assets/styles.css /aol-figure.png /win-flag.png /docs/im-window.png; do
   code=$(status "$BASE_URL$path")
   if [ "$code" = "200" ]; then
     echo "ok   200 $path"
@@ -54,6 +54,24 @@ case $html in
   *'http-equiv="Content-Security-Policy"'*) echo "ok   meta CSP" ;;
   *) echo "FAIL no CSP meta tag in the served page"; fail=1 ;;
 esac
+
+# 3b. the clickjacking control has to be live, because this host cannot send a
+#     frame header. Two ways to pass: the response carries X-Frame-Options or a
+#     CSP frame-ancestors directive (a header-capable host was put in front), or
+#     the served page carries the client-side guard. Neither means the page is
+#     frameable again, which is the regression this step exists to catch.
+hdr=$(curl -sS -D - -o /dev/null --max-time 20 "$BASE_URL/" || true)
+if printf '%s' "$hdr" | grep -qi '^x-frame-options:'; then
+  echo "ok   framed by header (x-frame-options)"
+elif printf '%s' "$hdr" | grep -qi '^content-security-policy:.*frame-ancestors'; then
+  echo "ok   framed by header (csp frame-ancestors)"
+elif printf '%s' "$html" | grep -q 'class="fg-locked"' &&
+     printf '%s' "$html" | grep -q 'assets/frame-guard.js'; then
+  echo "ok   framed by client-side guard (no header control on this host)"
+else
+  echo "FAIL no frame control: no X-Frame-Options, no frame-ancestors, no fg-locked guard"
+  fail=1
+fi
 
 runtime=$(curl -sS --max-time 20 "$BASE_URL/i18n.js" | wc -c | tr -d ' ')
 if [ "$runtime" -lt 40960 ]; then

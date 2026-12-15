@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="fg-locked">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- GitHub Pages cannot send response headers, so the policy the Netlify deploy
      used to send as a header ships in the document. A meta policy cannot carry
-     frame-ancestors, so clickjacking protection is the one thing the header had
-     that this does not; object-src and base-uri still hold. app.py and
-     tests/conftest.py send the same policy as a header, and the smoke suite runs
-     under this one. -->
+     frame-ancestors (or report-uri or sandbox), so clickjacking protection
+     cannot live in this tag at all: assets/frame-guard.js plus the fg-locked
+     class on <html> are what cover it on this host, and tests/test_clickjack.py
+     proves it. Every other directive still holds, including object-src and
+     base-uri. app.py and tests/conftest.py send the same policy as a header,
+     and the smoke suite runs under this one. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://learnwithclay.ai https://jetson.tail155e26.ts.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="description" content="Parent Advisor AIM Edition, a preview of a knowledge base your experts control and the assistant that answers out of it.">
 <title>Parent Advisor: AIM Edition</title>
@@ -25,6 +27,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23008080'/%3E%3Cg fill='%23ffd700' stroke='%23000' stroke-width='0.5'%3E%3Ccircle cx='9.5' cy='2.5' r='1.9'/%3E%3Cpath d='M8.8 4.2 L6.5 7.5 L4.5 6.5 L6 8.5 L4 12.5 L5.5 13.5 L7.2 9.8 L9 12 L8 14.5 L9.6 15.2 L11 11.8 L9.2 9.4 L10.8 7.2 L13.5 8.5 L14 7 L11 5.6 Z'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/styles.css">
+<!-- The clickjacking guard, both tags deliberate. html.fg-locked (first rule in
+     assets/styles.css) keeps the page unpainted until frame-guard.js confirms
+     this document is the top window, so a framed copy shows nothing to overlay
+     even when the parent's sandbox blocks the break-out. The <noscript> is the
+     opposite case, a visitor with scripting off: it cannot run the guard, so it
+     should at least get the page. It has to sit after the stylesheet link to win
+     the cascade. Do not add defer or async to this script. -->
+<noscript><style>html.fg-locked { display: block !important; }</style></noscript>
+<script src="assets/frame-guard.js"></script>
 </head>
 <body>
 

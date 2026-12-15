@@ -18,7 +18,7 @@ mkdir -p "$out/i18n" "$out/assets" "$out/docs"
 # the page itself
 cp "$root/index.html" "$out/"
 cp "$root/.nojekyll" "$out/"
-cp "$root/assets/styles.css" "$root/assets/app.js" "$out/assets/"
+cp "$root/assets/styles.css" "$root/assets/app.js" "$root/assets/frame-guard.js" "$out/assets/"
 cp "$root"/i18n/*.js "$out/i18n/"
 # the runtime at the repo root, which is a different file from the i18n/ directory
 cp "$root/i18n.js" "$out/"
