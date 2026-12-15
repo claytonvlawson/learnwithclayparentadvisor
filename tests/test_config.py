@@ -50,7 +50,26 @@ def test_the_meta_tag_matches_the_policy_minus_the_header_only_directives():
     assert m, "index.html has no CSP meta tag"
     assert m.group(1) == policy.META_CSP
     assert "frame-ancestors" not in m.group(1), "frame-ancestors is ignored in a meta policy"
-    assert "frame-ancestors 'self'" in policy.CSP, "the header form should keep frame-ancestors"
+    assert "frame-ancestors 'none'" in policy.CSP, "the header form should refuse all framing"
+    assert policy.HEADERS["X-Frame-Options"] == "DENY"
+
+
+def test_the_client_side_guard_is_wired_and_synchronous():
+    # The host cannot send frame-ancestors, so the guard is the control. A
+    # deferred or async load would paint the page before it ran, and a page that
+    # is painted in a frame is exactly what clickjacking needs.
+    html = read("index.html")
+    assert re.search(r'<html[^>]*\bclass="[^"]*\bfg-locked\b', html), "the page does not start locked"
+    assert '<script src="assets/frame-guard.js"></script>' in html
+    assert 'src="assets/frame-guard.js" defer' not in html
+    assert 'src="assets/frame-guard.js" async' not in html
+    # a visitor with scripting off cannot run the guard and should still see the page
+    assert re.search(r"<noscript>\s*<style>[^<]*html\.fg-locked", html), "no no-JS fallback"
+    # and the locked state has to mean something in the stylesheet
+    assert re.search(r"html\.fg-locked\s*\{[^}]*display:\s*none", read("assets/styles.css"))
+    guard = read("assets/frame-guard.js")
+    assert "window.top !== window.self" in guard
+    assert "fg-locked" in guard
 
 
 def test_the_meta_policy_still_covers_the_dangerous_directives():
@@ -148,7 +167,7 @@ def test_the_staged_site_is_only_the_page(tmp_path):
     staged = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file())
 
     expected = {".nojekyll", "index.html", "i18n.js", "aol-figure.png", "win-flag.png",
-                "assets/app.js", "assets/styles.css", "docs/im-window.png"}
+                "assets/app.js", "assets/frame-guard.js", "assets/styles.css", "docs/im-window.png"}
     expected |= {"i18n/" + name for name in os.listdir(os.path.join(ROOT, "i18n"))}
     assert set(staged) == expected, {
         "unexpected": sorted(set(staged) - expected),

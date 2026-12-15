@@ -39,13 +39,14 @@ they first talked to strangers about hard things.
 
 ## How the code is laid out
 
-There is no build step: the browser loads four files in order, and a fifth only
+There is no build step: the browser loads five files in order, and a sixth only
 when a visitor picks a language other than English.
 
 | File | What lives there |
 |---|---|
 | `index.html` | markup only: the sign-on dialog, buddy list, IM window, taskbar, modal shell |
 | `assets/styles.css` | the whole stylesheet, including the 18-language font stacks and RTL rules |
+| `assets/frame-guard.js` | the clickjacking guard: refuses to paint when framed, and breaks out of the frame |
 | `assets/app.js` | all behaviour: prefs, language wiring, windows, menus, composer, chat, citations, sanitizer |
 | `i18n.js` | the translation runtime: language list, English templates, and the loader |
 | `security.json` / `policy.py` | the security headers, in one place, read by `app.py` and the test server and mirrored by the meta tag |
@@ -229,10 +230,11 @@ reachable from the public URL.
 
 Pages cannot send response headers, so the Content-Security-Policy ships as a
 meta tag in `index.html`; `app.py` and `tests/conftest.py` send the same policy as
-a header, and the smoke suite runs under it. The one thing the header had that
-the meta tag cannot carry is `frame-ancestors`, so clickjacking protection is the
-known gap. Pages also caches for about ten minutes on its own; there is no
-per-file cache configuration to set.
+a header, and the smoke suite runs under it. A meta policy silently ignores
+`frame-ancestors`, and Pages sends no `X-Frame-Options`, so framing is handled
+in the page instead: see "Framing and the headers this host cannot send" below.
+Pages also caches for about ten minutes on its own; there is no per-file cache
+configuration to set.
 
 The deploy is probed from the outside every six hours by `.github/workflows/uptime.yml`,
 which runs `tools/check_live.sh`: every file a first visit asks for must answer
@@ -242,6 +244,51 @@ comments on) an issue rather than only reddening a tab. Run it by hand:
 
     sh tools/check_live.sh
     BASE_URL=http://127.0.0.1:8020 sh tools/check_live.sh
+
+## Framing and the headers this host cannot send
+
+GitHub Pages returns a fixed set of response headers and there is no way to add
+one. The live site therefore sends no `Content-Security-Policy`,
+`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` or
+`Permissions-Policy`: a `curl -sS -D - -o /dev/null` against it shows
+`server: GitHub.com`, HSTS, an ETag and nothing else, and no `Set-Cookie`. The
+full set still lives in `security.json`, because `app.py`, the test server and
+the previous Netlify deploy can send headers; that file is what a header-capable
+host should serve.
+
+What the platform leaves uncovered is framing. A meta CSP silently ignores
+`frame-ancestors`, so without a substitute the preview could be embedded in a
+frame by any origin with its sign-on screen overlaid. The substitute, which is
+what the deploy carries instead of the header:
+
+- `index.html` opens with `<html class="fg-locked">`, and the first rule in
+  `assets/styles.css` paints nothing for that class.
+- `assets/frame-guard.js` loads synchronously from `<head>`: if the document is
+  the top window it drops the class, and if it is framed it keeps the page blank
+  and sends the top window to its own URL. A parent that sandboxes the frame
+  without `allow-top-navigation` blocks the redirect and gets a blank frame,
+  which is the point: a framed copy has no UI to redress either way.
+- A `<noscript>` block unlocks the page for a visitor with scripting off, who
+  cannot run the guard anyway.
+
+`tests/test_clickjack.py` serves the staged site with a bare static server, the
+deploy's actual condition, and asserts all three: a top-level visit is visible,
+a framed visit replaces the top window, and a sandboxed frame stays blank.
+
+Residual risk, accepted and written down: this is best effort, not equivalent to
+`frame-ancestors 'none'`. It needs JavaScript, and it covers framing only; the
+missing `nosniff`, `Referrer-Policy` and `Permissions-Policy` have no
+client-side substitute. The exposure is limited to brand and UI spoofing of a
+static preview, because this origin has no cookie, no session, no login POST and
+no state-changing action. Keep it that way: do not add an authenticated or
+state-changing surface here while the site is on Pages.
+
+Re-check the headers whenever the host changes, so the meta-only policy does not
+silently follow the site onto a host that could send the real thing. On a host
+that can set headers, send the `security.json` set with `frame-ancestors 'none'`
+and keep the client guard as defense in depth. `tools/check_live.sh` probes this
+every six hours: it passes when the response carries a frame header or the served
+page carries the guard, and fails when neither is there.
 
 ## License
 
