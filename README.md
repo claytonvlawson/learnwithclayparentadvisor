@@ -139,7 +139,9 @@ the four rules below.
 3. **Server-issued visitor id.** On first contact the server sets an
    `HttpOnly`, HMAC-signed cookie under `/parent`. A browser that returns it is
    budgeted as a known visitor across networks; a cookie that does not verify is
-   ignored, never trusted.
+   ignored, never trusted. Honest limit: the widget calls the API without
+   credentials, so a browser that blocks third-party cookies never sends it
+   back, and the per-address bucket is what always applies.
 4. **No credentials in the page.** The route carries no bearer token and none
    may be added: the whole point is that a static page cannot keep a secret,
    so the guards are limits and an allowlist, never a token shipped to the
