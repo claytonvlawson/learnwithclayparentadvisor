@@ -80,7 +80,10 @@ One endpoint. The page posts a question and expects an answer plus citations.
 the page is not in English, a short English tail is appended
 (`(Answer in Spanish.)`) so retrieval keeps its English tokens while the model is
 told which language to answer in. `sessionId` is a random id per browser session,
-used by the backend for rate limiting rather than identity.
+kept in the body for wire compatibility; it is *not* the rate-limit identity on
+its own, because a client can mint any value it likes. The backend budgets on
+the address it observed plus a server-issued signed cookie (below), and uses
+`sessionId` only inside that pair.
 
     200 OK
     {
@@ -109,7 +112,13 @@ The backend itself is a separate service; this repository only consumes it.
 The endpoint and the JSON above are deliberately public: the page is static,
 the contract is in this README, and `tools/check_live.sh` probes it. Because
 that is the design, the abuse and cost controls are part of the contract, not
-an implementation detail. Anyone changing either side should preserve all four:
+an implementation detail. Anyone changing either side should preserve all four.
+
+The six-hourly probe asserts them rather than only checking a status code: it
+fails if the endpoint stops echoing the calling page's `Origin`, drops
+`Vary: Origin`, re-advertises a `Server` header naming the stack, or stops
+issuing the signed visitor cookie. Those four lines are the regression test for
+the four rules below.
 
 1. **Origin-gated.** The server allows exactly the listed page origins
    (`https://claytonvlawson.github.io` for the deployed page, plus the two
